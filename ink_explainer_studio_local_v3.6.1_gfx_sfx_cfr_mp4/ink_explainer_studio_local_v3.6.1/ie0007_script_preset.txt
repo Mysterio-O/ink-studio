@@ -1,0 +1,110 @@
+[VID-001 | VID-HOOK | zoom-in | dip-black | WAKE UP: 6:00 AM] Your phone alarm screams at six in the morning while traffic crawls outside your window.
+[IMG-001 | SPLIT | zoom-in | whip | 1492: MYTH VS REALITY] Movies claim North America before fourteen ninety-two had zero schedules.
+[IMG-002 | SCENE | pan-right | whip | UNTOUCHED WILDERNESS?] Hollywood paints an untouched wilderness where nomads drifted behind herds.
+[VID-002 | VID-HOOK | zoom-in | dissolve | 24-HOUR DAILY CLOCK] But archaeology, tree rings, and chemical residues reveal a completely different twenty-four-hour routine.
+[IMG-003 | MAP | zoom-in | dissolve | ENGINEERED CONTINENT] Before Europeans arrived, millions of Native Americans engineered their landscapes.
+[IMG-004 | DIAGRAM | static-pop | pop | BIGGER THAN LONDON] They ran farms, chemical kitchens, and cities larger than London.
+[IMG-005 | SCENE | zoom-out | dissolve | DAWN TO DUSK?] So what did Native Americans actually do from dawn until dark?
+[IMG-006 | SCENE | pan-left | dip-black | 6:00 AM: NEW MEXICO] Let us start at six in the morning in New Mexico.
+[IMG-007 | MAP | zoom-in | dissolve | JEMEZ MOUNTAINS 1400 CE] It is the year fourteen hundred inside the Jemez Mountains.
+[IMG-008 | SCENE | pan-right | whip | 8,000 HEMISH RESIDENTS] Eight thousand Ancestral Pueblo people live across these pine mesas.
+[IMG-009 | DIAGRAM | static-pop | pop | 475 KM2 FOOTPRINT] Their towns span four hundred seventy-five square kilometers of forest.
+[IMG-010 | SPLIT | static-pop | whip | 16.8 PEOPLE / KM2] That population density beats the surrounding New Mexico county today.
+[IMG-011 | SCENE | zoom-in | dissolve | MORNING SHIFT] Yet their morning routine never begins by fighting wild nature.
+[VID-003 | VID-ACTION | zoom-in | dissolve | CULTURAL BURNING] Instead, families walk into ponderosa pines carrying glowing cedar torches and stone axes.
+[IMG-012 | DIAGRAM | static-pop | pop | 1,000+ TREE RINGS] Anthropologist Christopher Roos analyzed over one thousand tree-ring samples here.
+[IMG-013 | PAIR-A | static-pop | pop | 2,000-YR CHARCOAL CORE] His team paired those rings with two thousand years of charcoal.
+[IMG-014 | PAIR-B | static-pop | pop | 27 FIRE PRACTICES] The data revealed twenty-seven distinct fire and wood-harvesting practices.
+[IMG-015 | SCENE | pan-left | whip | DAILY FUEL HARVEST] Every morning, villagers gathered dry branches to fuel household hearths.
+[IMG-016 | SCENE | zoom-out | dissolve | FUEL REMOVED DAILY] Hauling dead wood stripped dangerous fuel off the forest floor.
+[IMG-017 | SCENE | pan-right | whip | LOW-INTENSITY PATCH BURN] Next, workers lit small, cool surface fires across forest patches.
+[IMG-018 | DIAGRAM | static-pop | pop | ASH NUTRIENT CYCLE] These gentle burns cleared brush and recycled ash into soil.
+[IMG-019 | SPLIT | pan-left | whip | GAME MAGNET] Fresh grass sprouted from ash, drawing elk toward village hunters.
+[VID-004 | VID-DATA | static-pop | pop | ZERO MEGAFIRES (1450-1650)] For two centuries before sixteen fifty, zero wildfires scarred over twenty-five percent of trees.
+[IMG-020 | SPLIT | zoom-in | whip | 87% COLONIAL COLLAPSE] Only after colonial diseases cut population eighty-seven percent did megafires return.
+[IMG-021 | SCENE | pan-right | whip | MANAGED PARKLAND] What colonists mistook for untouched parkland was a hand-tended garden.
+[IMG-022 | SCENE | zoom-in | dissolve | VILLAGE WORKSHOPS] Back inside the morning village, another invisible industry was humming.
+[IMG-023 | SPLIT | static-pop | whip | STONE AGE ILLUSION] Because stone arrowheads survive in dirt, we call this Stone Age.
+[IMG-024 | MAP | zoom-in | dissolve | WINDOVER BOG, FLORIDA] At Florida's Windover Bog, anaerobic peat preserved seven-thousand-year-old organic gear.
+[IMG-025 | DIAGRAM | static-pop | pop | 7,000-YR WOVEN CLOTH] Archaeologist James Adovasio uncovered woven plant-fiber cloth, blankets, and bags.
+[VID-005 | VID-ACTION | zoom-in | dissolve | S-TWIST & Z-TWIST WEAVING] Without stationary looms, morning artisans hand-twined palm fibers into tight S-twist and Z-twist threads.
+[IMG-026 | DIAGRAM | static-pop | pop | 26 STRANDS / INCH] Some hand-twined fabrics reached twenty-six interlocked strands per inch.
+[IMG-027 | DIAGRAM | zoom-out | pop | 90%+ FIBER & WOOD] Over ninety percent of daily tools came from fiber and wood.
+[IMG-028 | SCENE | pan-left | whip | DAILY CORDAGE CRAFT] Every fishing net, snare, and winter cloak started at dawn.
+[IMG-029 | SCENE | pan-right | dip-black | 9:00 AM: WOODLANDS] By nine in the morning, sunshine warms the Eastern Woodlands.
+[IMG-030 | MAP | zoom-in | dissolve | HAUDENOSAUNEE FIELDS] Across Haudenosaunee territory in New York, women walk to the fields.
+[IMG-031 | SPLIT | static-pop | whip | EUROPE: IRON PLOW] In Europe, farming meant men driving iron plows behind oxen.
+[IMG-032 | SCENE | zoom-in | dissolve | ZERO OXEN OR PLOWS] Native North Americans had zero draft animals and no iron plows.
+[IMG-033 | SCENE | pan-left | whip | BONE HOES & MOUNDS] Instead, women shaped knee-high earthen mounds using antler and bone hoes.
+[IMG-034 | SCENE | zoom-in | dissolve | COLONISTS SCOFFED] When European colonists saw three crops tangled on mounds, they scoffed.
+[IMG-035 | DIAGRAM | static-pop | pop | MESSY GARDENS?] They assumed these messy, unplowed gardens were primitive and lazy.
+[IMG-036 | DIAGRAM | zoom-out | pop | DR. JANE MT. PLEASANT] Cornell soil scientist Jane Mt. Pleasant tested that claim in trials.
+[IMG-037 | PAIR-A | static-pop | pop | THE THREE SISTERS] She planted the traditional Haudenosaunee polyculture called the Three Sisters.
+[IMG-038 | PAIR-B | static-pop | pop | 1. MAIZE TRELLIS] First, tall maize stalks shoot upward to form a living pole.
+[IMG-039 | PAIR-C | static-pop | pop | 2. BEANS FIX NITROGEN] Second, climbing beans spiral up corn while root bacteria fix nitrogen.
+[VID-006 | VID-ACTION | zoom-in | dissolve | 3. SQUASH SHADE ARMOR] Third, prickly squash leaves unroll across mounds like umbrellas, trapping moisture and smothering weeds.
+[IMG-040 | SCENE | pan-right | whip | NATURAL WEED SHIELD] Because broad squash leaves blocked sunlight, weeds struggled to sprout.
+[IMG-041 | DIAGRAM | zoom-in | pop | ZERO SOIL EROSION] Because farmers never ripped open soil with plows, topsoil stayed intact.
+[IMG-042 | DIAGRAM | static-pop | pop | LIVING SOIL BANK] Soil organic matter and microbial life stayed fertile for decades.
+[IMG-043 | DIAGRAM | static-pop | pop | HARVEST RESULTS] When Mt. Pleasant measured the harvest, the numbers stunned agronomists.
+[VID-007 | VID-DATA | static-pop | pop | 12.25M KCAL & 349 KG PROTEIN] One hectare of Three Sisters yielded over twelve million kilocalories and three hundred forty-nine kilograms of protein.
+[IMG-044 | SPLIT | static-pop | whip | 2X TO 4X MORE ENERGY] That is two to four times more energy than monoculture plots.
+[IMG-045 | DIAGRAM | zoom-in | pop | FEEDS 13-15 ADULTS / HA] A single hectare fed thirteen to fifteen adults all year.
+[IMG-046 | SCENE | pan-left | whip | COMMUNAL WORK BEES] Better yet, mid-morning field labor was communal rather than lonely drudgery.
+[IMG-047 | SCENE | zoom-out | dissolve | CLAN MOTHER ROTATION] Clan mothers organized singing work groups that rotated across village plots.
+[IMG-048 | SCENE | pan-right | whip | CROW WATCH STAGES] While women hoed mounds, children stood on stages rattling gourds.
+[VID-008 | VID-ACTION | zoom-in | dissolve | UNDERGROUND GRANARIES] By eleven thirty, surplus corn and dried beans were braided and lowered into bark-lined pits.
+[IMG-049 | DIAGRAM | static-pop | pop | BEATS EUROPEAN PLOWS] They beat European plow agriculture in nutrition without a single ox.
+[IMG-050 | SCENE | zoom-in | dip-black | 12:00 PM: THE HEARTH] At twelve noon, work shifts from fields to the hearth.
+[IMG-051 | DIAGRAM | static-pop | pop | THE CORN TRAP] And right inside the midday cooking pot sits a biochemical trap.
+[IMG-052 | SPLIT | pan-left | whip | COPIED SEED, SKIPPED RECIPE] When Europeans shipped corn overseas, they copied seed but skipped recipes.
+[IMG-053 | SCENE | zoom-in | dissolve | PELLAGRA EPIDEMICS] Across Europe and the American South, poor cornmeal eaters developed pellagra.
+[IMG-054 | DIAGRAM | static-pop | pop | LETHAL B3 DEFICIENCY] Their skin blistered in sunlight, nerves failed, and thousands died.
+[IMG-055 | DIAGRAM | zoom-in | pop | WHY ZERO PELLAGRA?] Why did Native Americans eat daily corn without getting pellagra?
+[IMG-056 | PAIR-A | static-pop | pop | DR. SOLOMON KATZ (1974)] Anthropologist Solomon Katz solved the puzzle by mapping Indigenous cooking.
+[IMG-057 | PAIR-B | static-pop | pop | BOUND NIACIN (LOCKED)] In raw maize, vitamin B-three—niacin—is locked inside cell walls.
+[IMG-058 | PAIR-C | static-pop | pop | NEEDS ALKALI KEY] Human stomach acid cannot free niacin without an alkaline reaction.
+[VID-009 | VID-ACTION | zoom-in | dissolve | NIXTAMALIZATION BATH] Every day, Native cooks scooped white hardwood ash or burnt seashell lime into boiling corn.
+[IMG-059 | DIAGRAM | static-pop | pop | WOOD ASH = 1/3 CaO] As Robert Bradley notes, wood ash is one-third calcium oxide.
+[IMG-060 | DIAGRAM | zoom-out | pop | BURNT SEASHELL LIME] Coastal cooks also burned limestone or seashells into pure quicklime.
+[IMG-061 | DIAGRAM | static-pop | pop | 1500-1200 BCE ORIGIN] This alkaline bath—nixtamalization—began in Mesoamerica over three millennia ago.
+[IMG-062 | DIAGRAM | zoom-in | pop | HULL DISSOLVED] The alkali dissolved the tough outer hull of every kernel.
+[IMG-063 | DIAGRAM | static-pop | pop | NIACIN + LYSINE UNLOCKED] It unlocked bound niacin, multiplied calcium, and freed lysine and tryptophan.
+[IMG-064 | SCENE | pan-right | whip | STONE METATE GRINDING] Women then washed the puffed hominy and ground it on metates.
+[IMG-065 | SCENE | zoom-in | dissolve | COMPLETE AMINO ACIDS] Paired with beans and squash, midday meals delivered complete nutrition.
+[VID-010 | VID-PIVOT | pan-left | whip | CAHOKIA POWER LUNCH] Meanwhile, five hundred miles west near St. Louis, midday meant a caffeinated urban power lunch.
+[IMG-066 | MAP | zoom-in | dissolve | GREATER CAHOKIA 1150 CE] Welcome to Greater Cahokia around the year eleven fifty.
+[IMG-067 | SCENE | pan-left | whip | 14.5 KM2 METROPOLIS] Spanning fourteen point five square kilometers, Cahokia topped every northern city.
+[IMG-068 | DIAGRAM | static-pop | pop | 20,000 PEOPLE & 200 MOUNDS] Up to twenty thousand people lived among two hundred earthen mounds.
+[IMG-069 | DIAGRAM | zoom-out | pop | 8 CERAMIC BEAKERS] Patricia Crown and Thomas Emerson tested eight ceramic beakers from Cahokia.
+[IMG-070 | DIAGRAM | static-pop | pop | CAFFEINE + THEOBROMINE] Mass spectrometry detected caffeine, theobromine, and ursolic acid inside clay pores.
+[IMG-071 | DIAGRAM | static-pop | pop | 5:1 CAFFEINE RATIO] That five-to-one caffeine ratio matched Yaupon holly, named Ilex vomitoria.
+[IMG-072 | MAP | pan-right | whip | IMPORTED 500-650 KM] Yet Yaupon holly grew over five hundred kilometers south near the Gulf.
+[IMG-073 | SCENE | zoom-in | dissolve | MISSISSIPPI TRADE ROUTE] Cahokian merchants imported bales of dried holly leaves up the Mississippi.
+[VID-011 | VID-ACTION | zoom-in | dissolve | FROTHY BLACK DRINK] Before midday councils, leaders toasted those holly leaves and whisked them into frothy Black Drink.
+[IMG-074 | SCENE | zoom-in | dip-black | 3:00 PM: PLAZA ROAR] By three in the afternoon, stadium cheers echo across Cahokia.
+[IMG-075 | SCENE | pan-left | whip | 30-M MONKS MOUND] In front of thirty-meter-tall Monks Mound stretches the massive Grand Plaza.
+[IMG-076 | DIAGRAM | static-pop | pop | 24-HECTARE GRAND PLAZA] Workers hauled millions of earth baskets to level this twenty-four-hectare arena.
+[IMG-077 | SCENE | zoom-in | dissolve | WORKSHOPS CLOSE] In the afternoon, artisans set down copper hammers and shell drills.
+[IMG-078 | SCENE | pan-right | whip | CHUNKEY ARENA] Thousands pack the plaza for North America's premier spectator sport: Chunkey.
+[VID-012 | VID-ACTION | zoom-in | dissolve | ROLLING STONE & JAVELINS] A player rolls a polished stone disc across clay while athletes hurl javelins where it stops.
+[IMG-079 | DIAGRAM | static-pop | pop | CLOSEST SPEAR WINS] Whoever landed their spear closest to the rolling stone won.
+[IMG-080 | DIAGRAM | zoom-out | pop | HIGH-STAKES WAGERS] Spectators wagered shell beads, copper ornaments, and robes on every throw.
+[IMG-081 | DIAGRAM | static-pop | pop | CHUNKEY TROPHY ART] Carved flint-clay figurines and engraved shells immortalized star Chunkey champions.
+[IMG-082 | DIAGRAM | zoom-in | pop | WHY LEAVE CAHOKIA?] So why did this metropolis disperse before Europeans reached Illinois?
+[IMG-083 | DIAGRAM | static-pop | pop | 1,600-YR LAKE ISOTOPES] Geologist David Pompeani analyzed sixteen hundred years of Horseshoe Lake isotopes.
+[IMG-084 | DIAGRAM | zoom-in | pop | 1050-1200 CE WET BOOM] From ten fifty to twelve hundred CE, abundant rain fueled Cahokia.
+[VID-013 | VID-DATA | static-pop | pop | 1200-1400 CE MEGADROUGHT] Then between twelve hundred and fourteen hundred CE, the worst Little Ice Age drought in sixteen centuries struck.
+[IMG-085 | MAP | pan-left | whip | STRATEGIC DECENTRALIZATION] Rather than starving in place, families decentralized into smaller river towns.
+[IMG-086 | SCENE | zoom-in | dip-black | 8:00 PM: DUSK HEARTH] Now the sun sinks below the horizon at eight at night.
+[IMG-087 | SCENE | pan-right | whip | EVENING GATHERING] Tools are stored away as families gather around crackling courtyard fires.
+[IMG-088 | SCENE | zoom-in | dissolve | ORAL ARCHIVE & STARS] Across the continent, elders pass down migration histories, laws, and stars.
+[IMG-089 | DIAGRAM | static-pop | pop | THE BIOLOGICAL VERDICT] And how well did this dawn-to-dusk schedule support the human body?
+[IMG-090 | DIAGRAM | zoom-out | pop | 3,000+ SKELETONS ANALYZED] Richard Steckel and Jerome Rose examined over three thousand American skeletons.
+[IMG-091 | PAIR-A | static-pop | pop | 1,123 PLAINS MEN] Steckel and Joseph Prince also measured over one thousand Plains men.
+[IMG-092 | PAIR-B | static-pop | pop | 172.6 CM AVERAGE HEIGHT] Fueled by protein-rich diets, they averaged one hundred seventy-two point six centimeters.
+[IMG-093 | SPLIT | zoom-in | whip | TALLEST IN THE WORLD] That made them the tallest population on Earth, beating European soldiers.
+[IMG-094 | DIAGRAM | static-pop | pop | POST-CONTACT DISRUPTION] Severe health declines only accelerated after Old World pathogens and displacement.
+[VID-014 | VID-ACTION | zoom-in | dissolve | THE FULL DAILY SYSTEM] From dawn forest burns and Three Sisters mounds to midday alkali chemistry and afternoon Chunkey, nothing was accidental.
+[IMG-095 | SCENE | pan-left | whip | ACTIVE CIVILIZATION] Before Europeans arrived, Native Americans were never waiting for history to start.
+[IMG-096 | SCENE | zoom-out | dissolve | ENGINEERING A CONTINENT] Every single day from sunrise to starlight, they engineered a continent.
