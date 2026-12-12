@@ -1,0 +1,32 @@
+appId: com.inkexplaining.studio
+productName: Ink Explainer Studio
+copyright: Copyright © 2026 Ink Explaining Studio
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  artifactName: "${productName}-${version}-${arch}-Setup.${ext}"
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Ink Explainer Studio
+portable:
+  artifactName: "${productName}-${version}-${arch}-Portable.${ext}"

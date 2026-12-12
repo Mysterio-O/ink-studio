@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-electron
+release
+output
+logs
+*.log
+*.tsbuildinfo
+test-results
+playwright-report
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.local
