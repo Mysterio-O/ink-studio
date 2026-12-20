@@ -140,13 +140,26 @@ export function defaultBoxForType(
     case 'timeline-pin':
       base = { x: padX, y: lowerY - 92 * scale, w: 460 * scale, h: 92 * scale };
       break;
+    case 'logo-bug':
+      base = { x: padX, y: padTop, w: 340 * scale, h: 92 * scale };
+      break;
+    case 'progress':
+      base = { x: padX, y: padTop, w: 480 * scale, h: 108 * scale };
+      break;
+    case 'countdown':
+      base = { x: padX, y: padTop, w: 300 * scale, h: 148 * scale };
+      break;
     case 'stat':
     default:
       base = { x: padX, y: padTop, w: 460 * scale, h: 112 * scale };
       break;
   }
 
-  if (!position || position === 'top-left') return base;
+  if (!position) return base;
+  if (position === 'top-left') {
+    if (type === 'lower-third' || type === 'timeline-pin') return base;
+    return { ...base, x: padX, y: padTop };
+  }
   if (position === 'top-right') return { ...base, x: frameW - padX - base.w };
   if (position === 'lower-left') return { ...base, y: Math.max(padTop, lowerY - base.h) };
   if (position === 'center') {

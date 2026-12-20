@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PreviewEngine } from '../engine/previewEngine';
 import { createStudioFrameRenderer, defaultRenderSettings, type RenderSettings } from '../engine/render';
+import type { GfxAnimPreviewState } from '../engine/gfxDraw';
+import { computeAnimPreviewSchedule, resolveOverlayAnim } from '../engine/gfxAnim';
 import { subscribeMediaReady, withMediaEls } from '../engine/mediaElements';
 import { getEditorState, useEditorStore } from '../state/store';
 import { getCanvasDims } from '../lib/timeline';
@@ -42,6 +44,7 @@ export function PreviewCanvas() {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const hudTimeRef = useRef<HTMLSpanElement | null>(null);
   const hudClipRef = useRef<HTMLSpanElement | null>(null);
+  const gfxAnimPreviewRef = useRef<GfxAnimPreviewState | null>(null);
   const [frameSize, setFrameSize] = useState({ w: 640, h: 360 });
   const [engineSize, setEngineSize] = useState({ w: 1920, h: 1080 });
 
@@ -84,6 +87,8 @@ export function PreviewCanvas() {
           overlays: s.overlays,
           selectedOverlayId: s.selectedOverlayId,
           customThemes: s.customThemes,
+          isPlaying: s.isPlaying,
+          gfxAnimPreview: gfxAnimPreviewRef.current,
         };
         return {
           clips: withMediaEls(s.clips),
@@ -150,15 +155,78 @@ export function PreviewCanvas() {
 
   // Playback loop start/stop — subscribe only to isPlaying (boolean), not currentTime
   const isPlaying = useEditorStore((s) => s.isPlaying);
+  const gfxPreviewRequest = useEditorStore((s) => s.gfxPreviewRequest);
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    if (isPlaying) engine.start();
-    else {
+    if (isPlaying) {
+      gfxAnimPreviewRef.current = null;
+      engine.start();
+    } else {
       engine.stop();
       engine.drawAt(getEditorState().currentTime);
     }
   }, [isPlaying]);
+
+  // Ephemeral GFX animation preview (Entry -> brief Hold -> Exit -> settled 100%)
+  useEffect(() => {
+    if (!gfxPreviewRequest) return undefined;
+    const s0 = getEditorState();
+    if (s0.isPlaying) return undefined;
+    const target = s0.overlays.find((o) => o.id === gfxPreviewRequest.overlayId);
+    if (!target) return undefined;
+
+    const nowFn = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const rafFn =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame
+        : (cb: FrameRequestCallback) => window.setTimeout(() => cb(nowFn()), 16);
+    const cafFn =
+      typeof cancelAnimationFrame === 'function'
+        ? cancelAnimationFrame
+        : (id: number) => window.clearTimeout(id);
+
+    const startMs = nowFn();
+    let rafId: number | null = null;
+    let cancelled = false;
+
+    const tick = () => {
+      if (cancelled) return;
+      const st = getEditorState();
+      if (st.isPlaying || st.selectedOverlayId !== gfxPreviewRequest.overlayId) {
+        gfxAnimPreviewRef.current = null;
+        if (!st.isPlaying) engineRef.current?.drawAt(st.currentTime);
+        return;
+      }
+      const curOv = st.overlays.find((o) => o.id === gfxPreviewRequest.overlayId);
+      if (!curOv) {
+        gfxAnimPreviewRef.current = null;
+        engineRef.current?.drawAt(st.currentTime);
+        return;
+      }
+      const curSchedule = computeAnimPreviewSchedule(resolveOverlayAnim(curOv));
+      const elapsedSec = Math.max(0, (nowFn() - startMs) / 1000);
+      if (elapsedSec >= curSchedule.totalPreviewSec) {
+        gfxAnimPreviewRef.current = null;
+        engineRef.current?.drawAt(st.currentTime);
+        return;
+      }
+      gfxAnimPreviewRef.current = {
+        overlayId: curOv.id,
+        elapsedSec,
+        virtualDurSec: curSchedule.virtualCardDuration,
+      };
+      engineRef.current?.drawAt(st.currentTime);
+      rafId = rafFn(tick);
+    };
+
+    rafId = rafFn(tick);
+    return () => {
+      cancelled = true;
+      if (rafId !== null) cafFn(rafId);
+      gfxAnimPreviewRef.current = null;
+    };
+  }, [gfxPreviewRequest]);
 
   // Scrub while paused + redraw on ANY visual/caption/effect/overlay/clip edit
   useEffect(() => {

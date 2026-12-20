@@ -5,10 +5,16 @@ import type {
   ClipMotion,
   ClipTransition,
   Overlay,
+  OverlayAnimation,
+  OverlayType,
   SfxCue,
   StudioProject,
 } from '../types/project';
-import { STUDIO_VERSION, parseStudioProject } from '../types/project';
+import {
+  STUDIO_VERSION,
+  defaultPositionForOverlayType,
+  parseStudioProject,
+} from '../types/project';
 import { clamp, round2 } from '../lib/format';
 import { findClipIndexAtTime } from '../lib/timeline';
 import { bindMediaToClips, type MediaFileInfo } from '../engine/mediaPool';
@@ -102,6 +108,8 @@ export interface UiSlice {
   hardwareAcceleration: 'prefer-hardware' | 'no-preference' | 'prefer-software';
   /** Half-span window (seconds) shown in the bottom voice waveform (±waveSpanSec). */
   waveSpanSec: number;
+  /** Ephemeral canvas replay request for a GFX overlay's entry/exit animation. */
+  gfxPreviewRequest: { overlayId: string; nonce: number } | null;
 }
 
 export interface PlaybackSlice {
@@ -216,8 +224,12 @@ export interface EditorActions {
     opts?: { transient?: boolean },
   ): void;
   setOverlayShape(id: string, shape: Overlay['shape']): void;
+  setOverlayType(id: string, type: OverlayType): void;
+  resetOverlayBox(id: string): void;
   setOverlayTheme(id: string, themeId: string): void;
   setOverlayColors(id: string, colors: Overlay['colors']): void;
+  setOverlayAnim(id: string, anim: Partial<OverlayAnimation> | undefined): void;
+  triggerOverlayAnimPreview(id: string): void;
   addCustomTheme(name: string, palette: Partial<import('../engine/gfxThemes').ThemePalette>): GfxTheme;
   removeCustomTheme(id: string): void;
   hydrateThemesFromStorage(): void;
@@ -345,7 +357,11 @@ function snapshotProject(s: ProjectSlice): ProjectSlice {
       ...(c.keyframes ? { keyframes: c.keyframes.map((k) => ({ ...k, props: { ...k.props } })) } : {}),
     })),
     sfxCues: s.sfxCues.map((x) => ({ ...x })),
-    overlays: s.overlays.map((x) => ({ ...x, ...(x.colors ? { colors: { ...x.colors } } : {}) })),
+    overlays: s.overlays.map((x) => ({
+      ...x,
+      ...(x.colors ? { colors: { ...x.colors } } : {}),
+      ...(x.anim ? { anim: { ...x.anim } } : {}),
+    })),
     customThemes: s.customThemes.map((t) => ({ ...t, palette: { ...t.palette } })),
   };
 }
@@ -509,6 +525,7 @@ export const useEditorStore = create<EditorStore>((set, get) => {
     episodeFolderPath: null,
     hardwareAcceleration: 'prefer-hardware',
     waveSpanSec: 5,
+    gfxPreviewRequest: null,
     // Playback
     currentTime: 0,
     isPlaying: false,
@@ -1192,20 +1209,92 @@ export const useEditorStore = create<EditorStore>((set, get) => {
       }));
     },
 
+    setOverlayType(id: string, type: OverlayType) {
+      commit(`Card type ${type}`, (p) => ({
+        ...p,
+        overlays: p.overlays.map((o) => {
+          if (o.id !== id) return o;
+          const hasCustomBox = o.x != null || o.y != null || o.w != null || o.h != null;
+          return {
+            ...o,
+            type,
+            ...(hasCustomBox ? {} : { position: defaultPositionForOverlayType(type) }),
+          };
+        }),
+      }));
+    },
+
+    resetOverlayBox(id: string) {
+      commit('Reset card layout', (p) => ({
+        ...p,
+        overlays: p.overlays.map((o) => {
+          if (o.id !== id) return o;
+          const next: Overlay = {
+            ...o,
+            position: defaultPositionForOverlayType(o.type),
+          };
+          delete next.x;
+          delete next.y;
+          delete next.w;
+          delete next.h;
+          return next;
+        }),
+      }));
+    },
+
     setOverlayTheme(id: string, themeId: string) {
       commit(`Theme ${themeId}`, (p) => ({
         ...p,
-        overlays: p.overlays.map((o) => (o.id === id ? { ...o, themeId } : o)),
+        overlays: p.overlays.map((o) => {
+          if (o.id !== id) return o;
+          const next: Overlay = {
+            ...o,
+            themeId,
+            theme: themeId === 'parchment' ? 'parchment' : 'dark',
+          };
+          delete next.colors;
+          return next;
+        }),
       }));
     },
 
     setOverlayColors(id: string, colors: Overlay['colors']) {
-      commit('Overlay colors', (p) => ({
+      commit(colors ? 'Overlay colors' : 'Reset overlay colors', (p) => ({
         ...p,
-        overlays: p.overlays.map((o) =>
-          o.id === id ? { ...o, colors: { ...o.colors, ...colors } } : o,
-        ),
+        overlays: p.overlays.map((o) => {
+          if (o.id !== id) return o;
+          if (!colors) {
+            const next: Overlay = { ...o };
+            delete next.colors;
+            return next;
+          }
+          return { ...o, colors: { ...o.colors, ...colors } };
+        }),
       }));
+    },
+
+    setOverlayAnim(id: string, anim: Partial<OverlayAnimation> | undefined) {
+      commit(anim ? 'Overlay animation' : 'Reset overlay animation', (p) => ({
+        ...p,
+        overlays: p.overlays.map((o) => {
+          if (o.id !== id) return o;
+          if (!anim) {
+            const next: Overlay = { ...o };
+            delete next.anim;
+            return next;
+          }
+          return { ...o, anim: { ...o.anim, ...anim } };
+        }),
+      }));
+    },
+
+    triggerOverlayAnimPreview(id: string) {
+      set({
+        gfxPreviewRequest: {
+          overlayId: id,
+          nonce: (get().gfxPreviewRequest?.nonce ?? 0) + 1,
+        },
+      });
     },
 
     addCustomTheme(name, palette) {

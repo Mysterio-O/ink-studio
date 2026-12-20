@@ -165,4 +165,50 @@ describe('App shell', () => {
     expect(screen.getByTestId('sfx-row')).toBeInTheDocument();
     expect(useEditorStore.getState().sfxCues).toHaveLength(1);
   });
+
+  it('changes GFX card type, syncs theme colors to color pickers, and configures entry/exit/inner animations', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /GFX/i }));
+    await user.click(screen.getByRole('button', { name: /Add at playhead/i }));
+
+    // Inspector exposes Card Type & Shape directly while list row stays rendered
+    const typeSelect = screen.getByLabelText('Overlay card type') as HTMLSelectElement;
+    expect(typeSelect.value).toBe('stat');
+    await user.selectOptions(typeSelect, 'chapter');
+    expect(useEditorStore.getState().overlays[0].type).toBe('chapter');
+    expect(useEditorStore.getState().overlays[0].position).toBe('center');
+
+    // Selecting a theme updates the Accent, Text, and Background color inputs to that theme's palette
+    const themeSelect = screen.getByLabelText('Overlay theme');
+    await user.selectOptions(themeSelect, 'neon-cyber');
+
+    const accentInput = screen.getByLabelText('Overlay accent color') as HTMLInputElement;
+    const textInput = screen.getByLabelText('Overlay text color') as HTMLInputElement;
+    const bgInput = screen.getByLabelText('Overlay background color') as HTMLInputElement;
+    expect(accentInput.value.toLowerCase()).toBe('#22d3ee');
+    expect(textInput.value.toLowerCase()).toBe('#f0abfc');
+    expect(bgInput.value.toLowerCase()).toBe('#140a28');
+
+    // Switching to Parchment updates all three color inputs immediately
+    await user.selectOptions(themeSelect, 'parchment');
+    expect(accentInput.value.toLowerCase()).toBe('#b45309');
+    expect(textInput.value.toLowerCase()).toBe('#1e1e1e');
+    expect(bgInput.value.toLowerCase()).toBe('#f5eedb');
+
+    // Configuring entry, exit, inner animation, and inner exit behavior
+    await user.selectOptions(screen.getByLabelText('Overlay entry animation'), 'drop-zoom');
+    await user.selectOptions(screen.getByLabelText('Overlay exit animation'), 'glitch-snap');
+    await user.selectOptions(screen.getByLabelText('Overlay inner animation'), 'typewriter');
+    await user.selectOptions(screen.getByLabelText('Overlay inner exit mode'), 'with-card');
+
+    const anim = useEditorStore.getState().overlays[0].anim;
+    expect(anim).toMatchObject({
+      entry: 'drop-zoom',
+      exit: 'glitch-snap',
+      inner: 'typewriter',
+      innerExit: 'with-card',
+    });
+  });
 });

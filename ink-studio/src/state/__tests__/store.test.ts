@@ -359,15 +359,63 @@ describe('editor store', () => {
     expect(useEditorStore.getState().undoCount).toBe(before);
   });
 
-  it('sets overlay shape, theme, and colors', () => {
+  it('sets overlay shape, theme, and colors, and clears stale color overrides when theme changes', () => {
     seed();
     useEditorStore.getState().setOverlayShape('GFX-001', 'pill');
     useEditorStore.getState().setOverlayTheme('GFX-001', 'neon-cyber');
     useEditorStore.getState().setOverlayColors('GFX-001', { accent: '#FF00FF' });
-    const o = useEditorStore.getState().overlays[0];
+    let o = useEditorStore.getState().overlays[0];
     expect(o.shape).toBe('pill');
     expect(o.themeId).toBe('neon-cyber');
     expect(o.colors?.accent).toBe('#FF00FF');
+
+    // Selecting another theme clears custom color overrides so the new theme applies cleanly
+    useEditorStore.getState().setOverlayTheme('GFX-001', 'parchment');
+    o = useEditorStore.getState().overlays[0];
+    expect(o.themeId).toBe('parchment');
+    expect(o.theme).toBe('parchment');
+    expect(o.colors).toBeUndefined();
+  });
+
+  it('setOverlayType auto-adapts default anchor unless custom box exists, and resetOverlayBox restores defaults', () => {
+    seed();
+    useEditorStore.getState().setOverlayType('GFX-001', 'chapter');
+    expect(useEditorStore.getState().overlays[0].type).toBe('chapter');
+    expect(useEditorStore.getState().overlays[0].position).toBe('center');
+
+    // Manually dragged box stays preserved when switching type until resetOverlayBox
+    useEditorStore.getState().setOverlayGeometry('GFX-001', { x: 0.2, y: 0.3, w: 0.4, h: 0.15 });
+    useEditorStore.getState().setOverlayType('GFX-001', 'source');
+    expect(useEditorStore.getState().overlays[0].type).toBe('source');
+    expect(useEditorStore.getState().overlays[0].x).toBeCloseTo(0.2);
+
+    useEditorStore.getState().resetOverlayBox('GFX-001');
+    const reset = useEditorStore.getState().overlays[0];
+    expect(reset.x).toBeUndefined();
+    expect(reset.w).toBeUndefined();
+    expect(reset.position).toBe('top-right');
+  });
+
+  it('sets and resets overlay entry/exit/inner animations with undo support', () => {
+    seed();
+    useEditorStore.getState().setOverlayAnim('GFX-001', {
+      entry: 'flip-x',
+      exit: 'glitch-snap',
+      inner: 'typewriter',
+      innerExit: 'with-card',
+      inDur: 0.5,
+    });
+    expect(useEditorStore.getState().overlays[0].anim?.entry).toBe('flip-x');
+    expect(useEditorStore.getState().overlays[0].anim?.innerExit).toBe('with-card');
+
+    useEditorStore.getState().undo();
+    expect(useEditorStore.getState().overlays[0].anim).toBeUndefined();
+
+    useEditorStore.getState().redo();
+    expect(useEditorStore.getState().overlays[0].anim?.exit).toBe('glitch-snap');
+
+    useEditorStore.getState().setOverlayAnim('GFX-001', undefined);
+    expect(useEditorStore.getState().overlays[0].anim).toBeUndefined();
   });
 
   it('adds and removes custom themes', () => {

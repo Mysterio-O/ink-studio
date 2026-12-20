@@ -13,7 +13,7 @@ import {
   sampleKeyframes,
   type ResolvedKeyframeProps,
 } from './keyframes';
-import { drawGfxOverlays } from './gfxDraw';
+import { drawGfxOverlays, type GfxAnimPreviewState, type GfxDrawOptions } from './gfxDraw';
 import type { GfxTheme } from './gfxThemes';
 import type { FrameContext, FrameRenderer } from './previewEngine';
 
@@ -38,6 +38,8 @@ export interface RenderSettings {
   overlays: Overlay[];
   selectedOverlayId?: string | null;
   customThemes?: GfxTheme[];
+  isPlaying?: boolean;
+  gfxAnimPreview?: GfxAnimPreviewState | null;
 }
 
 export type ClipWithMedia = Clip & {
@@ -596,7 +598,7 @@ export function drawMotionOverlays(
   t: number,
   w: number,
   h: number,
-  options: { selectedId?: string | null; isExport?: boolean; customThemes?: GfxTheme[] } = {},
+  options: GfxDrawOptions = {},
 ): void {
   drawGfxOverlays(ctx, overlays, enabled, t, w, h, options);
 }
@@ -669,7 +671,9 @@ export function renderStudioFrame(
   drawMotionOverlays(ctx, settings.overlays, settings.overlaysEnabled, t, w, h, {
     selectedId: settings.selectedOverlayId ?? null,
     isExport,
+    isPlaying: settings.isPlaying,
     customThemes: settings.customThemes,
+    animPreview: settings.gfxAnimPreview ?? null,
   });
 
   const { activeWord } = drawStyledCaptions(ctx, clips, t, w, h, settings);

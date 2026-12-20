@@ -382,6 +382,33 @@ select {
   overflow: auto;
 }
 
+/* GFX inspector scroll architecture: keeps the overlay list accessible
+   even when both Selected Card Inspector and Custom Themes are expanded. */
+.gfx-panel {
+  overflow-y: auto;
+}
+
+.gfx-panel > .panel-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgba(19, 28, 46, 0.96);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+.gfx-panel.has-selection > .list {
+  flex: 0 0 auto;
+  min-height: 112px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.gfx-panel > .panel.pad {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
 .panel-title {
   font-size: 0.85rem;
   font-weight: 800;

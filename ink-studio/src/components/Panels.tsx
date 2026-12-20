@@ -5,6 +5,10 @@ import type {
   OverlayType,
   OverlayPosition,
   OverlayAccent,
+  GfxCardShape,
+  GfxCardAnim,
+  GfxInnerAnim,
+  GfxInnerExitMode,
   SfxCue,
   ClipTransition,
 } from '../types/project';
@@ -15,8 +19,19 @@ import {
   CLIP_TRANSITIONS,
   TRANSITION_DEFAULT_DURATIONS,
   GFX_CARD_SHAPES,
+  GFX_CARD_ANIMS,
+  GFX_INNER_ANIMS,
+  GFX_INNER_EXIT_MODES,
 } from '../types/project';
 import { listThemes } from '../engine/gfxThemes';
+import { GFX_ACCENTS, resolveOverlayPalette } from '../engine/gfxDraw';
+import {
+  GFX_CARD_ANIM_ENTRY_LABELS,
+  GFX_CARD_ANIM_EXIT_LABELS,
+  GFX_INNER_ANIM_LABELS,
+  GFX_INNER_EXIT_LABELS,
+  resolveOverlayAnim,
+} from '../engine/gfxAnim';
 import {
   MASTER_SFX_FILES,
   autoLoadSfxFolder,
@@ -884,9 +899,13 @@ export function OverlaysPanel() {
   const nudgeOverlay = useEditorStore((s) => s.nudgeOverlay);
   const snapOverlayToPlayhead = useEditorStore((s) => s.snapOverlayToPlayhead);
   const reanchorOverlays = useEditorStore((s) => s.reanchorOverlays);
+  const setOverlayType = useEditorStore((s) => s.setOverlayType);
   const setOverlayShape = useEditorStore((s) => s.setOverlayShape);
+  const resetOverlayBox = useEditorStore((s) => s.resetOverlayBox);
   const setOverlayTheme = useEditorStore((s) => s.setOverlayTheme);
   const setOverlayColors = useEditorStore((s) => s.setOverlayColors);
+  const setOverlayAnim = useEditorStore((s) => s.setOverlayAnim);
+  const triggerOverlayAnimPreview = useEditorStore((s) => s.triggerOverlayAnimPreview);
   const customThemes = useEditorStore((s) => s.customThemes);
   const addCustomTheme = useEditorStore((s) => s.addCustomTheme);
   const removeCustomTheme = useEditorStore((s) => s.removeCustomTheme);
@@ -895,12 +914,19 @@ export function OverlaysPanel() {
   const setCurrentTime = useEditorStore((s) => s.setCurrentTime);
 
   const selected = overlays.find((o) => o.id === selectedOverlayId) ?? null;
+  const resolvedPalette = selected ? resolveOverlayPalette(selected, customThemes) : null;
+  const resolvedAnim = selected ? resolveOverlayAnim(selected) : null;
+  const hasCustomColors = Boolean(selected?.colors && Object.keys(selected.colors).length > 0);
+  const hasCustomAnim = Boolean(selected?.anim && Object.keys(selected.anim).length > 0);
+  const hasCustomBox = Boolean(
+    selected && (selected.x != null || selected.y != null || selected.w != null || selected.h != null),
+  );
   const [themeName, setThemeName] = useState('My theme');
   const [themeAccent, setThemeAccent] = useState('#E8B949');
   const [themeBg, setThemeBg] = useState('rgba(20, 23, 26, 0.90)');
 
   return (
-    <div className="panel">
+    <div className={`panel gfx-panel${selected ? ' has-selection' : ''}`}>
       <div className="panel-toolbar" style={{ flexWrap: 'wrap' }}>
         <h3 className="panel-title" style={{ margin: 0 }}>
           Motion graphics ({overlays.length})
@@ -968,7 +994,7 @@ export function OverlaysPanel() {
                   className="select select-xs"
                   value={ov.type}
                   onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => updateOverlay(ov.id, { type: e.target.value as OverlayType })}
+                  onChange={(e) => setOverlayType(ov.id, e.target.value as OverlayType)}
                   aria-label={`Type for ${ov.id}`}
                 >
                   {OVERLAY_TYPES.map((t) => (
@@ -981,7 +1007,7 @@ export function OverlaysPanel() {
                   className="select select-xs"
                   value={ov.shape ?? 'rounded-rect'}
                   onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => setOverlayShape(ov.id, e.target.value as typeof ov.shape)}
+                  onChange={(e) => setOverlayShape(ov.id, e.target.value as GfxCardShape)}
                   aria-label={`Shape for ${ov.id}`}
                 >
                   {GFX_CARD_SHAPES.map((s) => (
@@ -1067,9 +1093,57 @@ export function OverlaysPanel() {
         ) : null}
       </div>
 
-      {selected ? (
+      {selected && resolvedPalette && resolvedAnim ? (
         <div className="panel pad" style={{ borderTop: '1px solid var(--line)' }}>
-          <h3 className="panel-title">Selected · {selected.id}</h3>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 className="panel-title" style={{ margin: 0 }}>
+              Selected · {selected.id}
+            </h3>
+            {hasCustomBox ? (
+              <button
+                type="button"
+                className="btn btn-xs"
+                onClick={() => resetOverlayBox(selected.id)}
+                title="Reset custom drag/resize box back to the card type default"
+              >
+                ↺ Reset Box
+              </button>
+            ) : null}
+          </div>
+
+          <div className="row">
+            <label className="field" style={{ flex: 1 }}>
+              <span>Card type</span>
+              <select
+                className="select"
+                value={selected.type}
+                onChange={(e) => setOverlayType(selected.id, e.target.value as OverlayType)}
+                aria-label="Overlay card type"
+              >
+                {OVERLAY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              <span>Card shape</span>
+              <select
+                className="select"
+                value={selected.shape ?? 'rounded-rect'}
+                onChange={(e) => setOverlayShape(selected.id, e.target.value as GfxCardShape)}
+                aria-label="Overlay card shape"
+              >
+                {GFX_CARD_SHAPES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
           <div className="row">
             <label className="field" style={{ flex: 1 }}>
               <span>Title / Stat</span>
@@ -1127,6 +1201,8 @@ export function OverlaysPanel() {
                     position: e.target.value as OverlayPosition,
                     x: undefined,
                     y: undefined,
+                    w: undefined,
+                    h: undefined,
                   })
                 }
                 aria-label="Overlay position"
@@ -1143,9 +1219,14 @@ export function OverlaysPanel() {
               <select
                 className="select"
                 value={selected.accent}
-                onChange={(e) =>
-                  updateOverlay(selected.id, { accent: e.target.value as OverlayAccent })
-                }
+                onChange={(e) => {
+                  const nextAccent = e.target.value as OverlayAccent;
+                  const hex = GFX_ACCENTS[nextAccent];
+                  updateOverlay(selected.id, {
+                    accent: nextAccent,
+                    colors: hex ? { ...selected.colors, accent: hex } : selected.colors,
+                  });
+                }}
                 aria-label="Overlay preset accent"
               >
                 {OVERLAY_ACCENTS.map((a) => (
@@ -1171,12 +1252,13 @@ export function OverlaysPanel() {
               ))}
             </select>
           </label>
-          <div className="row">
+          <div className="row" style={{ alignItems: 'flex-end' }}>
             <label className="field">
               <span>Accent</span>
               <input
                 type="color"
-                value={selected.colors?.accent ?? '#E8B949'}
+                aria-label="Overlay accent color"
+                value={toHexColor(resolvedPalette.accent, '#e8b949')}
                 onChange={(e) => setOverlayColors(selected.id, { accent: e.target.value })}
               />
             </label>
@@ -1184,7 +1266,8 @@ export function OverlaysPanel() {
               <span>Text</span>
               <input
                 type="color"
-                value={selected.colors?.text ?? '#F5F3EE'}
+                aria-label="Overlay text color"
+                value={toHexColor(resolvedPalette.text, '#f5f3ee')}
                 onChange={(e) => setOverlayColors(selected.id, { text: e.target.value })}
               />
             </label>
@@ -1192,11 +1275,174 @@ export function OverlaysPanel() {
               <span>Background</span>
               <input
                 type="color"
-                value={toHexColor(selected.colors?.bg ?? '#14171A')}
+                aria-label="Overlay background color"
+                value={toHexColor(resolvedPalette.bg, '#14171a')}
                 onChange={(e) => setOverlayColors(selected.id, { bg: e.target.value })}
               />
             </label>
+            {hasCustomColors ? (
+              <button
+                type="button"
+                className="btn btn-xs"
+                onClick={() => setOverlayColors(selected.id, undefined)}
+                title="Reset custom colors back to active theme palette"
+              >
+                ↺ Reset to theme
+              </button>
+            ) : null}
           </div>
+
+          <hr className="divider" />
+
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 className="panel-title" style={{ margin: 0 }}>
+              Entry & Exit Animations
+            </h4>
+            <div className="row" style={{ gap: '0.35rem' }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-xs"
+                onClick={() => triggerOverlayAnimPreview(selected.id)}
+                aria-label="Preview overlay animation"
+              >
+                ▶ Preview Anim
+              </button>
+              {hasCustomAnim ? (
+                <button
+                  type="button"
+                  className="btn btn-xs"
+                  onClick={() => {
+                    setOverlayAnim(selected.id, undefined);
+                    triggerOverlayAnimPreview(selected.id);
+                  }}
+                >
+                  ↺ Default anim
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="row">
+            <label className="field" style={{ flex: 1 }}>
+              <span>Card entry</span>
+              <select
+                className="select"
+                value={resolvedAnim.entry}
+                onChange={(e) => {
+                  setOverlayAnim(selected.id, { entry: e.target.value as GfxCardAnim });
+                  triggerOverlayAnimPreview(selected.id);
+                }}
+                aria-label="Overlay entry animation"
+              >
+                {GFX_CARD_ANIMS.map((a) => (
+                  <option key={a} value={a}>
+                    {GFX_CARD_ANIM_ENTRY_LABELS[a]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              <span>Card exit</span>
+              <select
+                className="select"
+                value={resolvedAnim.exit}
+                onChange={(e) => {
+                  setOverlayAnim(selected.id, { exit: e.target.value as GfxCardAnim });
+                  triggerOverlayAnimPreview(selected.id);
+                }}
+                aria-label="Overlay exit animation"
+              >
+                {GFX_CARD_ANIMS.map((a) => (
+                  <option key={a} value={a}>
+                    {GFX_CARD_ANIM_EXIT_LABELS[a]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="row">
+            <label className="field" style={{ flex: 1 }}>
+              <span>Inner elements (Title & Subtitle/Badge)</span>
+              <select
+                className="select"
+                value={resolvedAnim.inner}
+                onChange={(e) => {
+                  setOverlayAnim(selected.id, { inner: e.target.value as GfxInnerAnim });
+                  triggerOverlayAnimPreview(selected.id);
+                }}
+                aria-label="Overlay inner animation"
+              >
+                {GFX_INNER_ANIMS.map((a) => (
+                  <option key={a} value={a}>
+                    {GFX_INNER_ANIM_LABELS[a]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              <span>Inner exit behavior</span>
+              <select
+                className="select"
+                value={resolvedAnim.innerExit}
+                disabled={resolvedAnim.inner === 'none'}
+                onChange={(e) => {
+                  setOverlayAnim(selected.id, { innerExit: e.target.value as GfxInnerExitMode });
+                  triggerOverlayAnimPreview(selected.id);
+                }}
+                aria-label="Overlay inner exit mode"
+              >
+                {GFX_INNER_EXIT_MODES.map((m) => (
+                  <option key={m} value={m}>
+                    {GFX_INNER_EXIT_LABELS[m]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="row">
+            <label className="field" style={{ flex: 1, minWidth: 110 }}>
+              <span>Entry · {resolvedAnim.inDur.toFixed(2)}s</span>
+              <input
+                type="range"
+                min={0.1}
+                max={1.5}
+                step={0.02}
+                disabled={resolvedAnim.entry === 'none'}
+                value={resolvedAnim.inDur}
+                onChange={(e) => setOverlayAnim(selected.id, { inDur: Number(e.target.value) })}
+                aria-label="Overlay entry duration"
+              />
+            </label>
+            <label className="field" style={{ flex: 1, minWidth: 110 }}>
+              <span>Exit · {resolvedAnim.outDur.toFixed(2)}s</span>
+              <input
+                type="range"
+                min={0.1}
+                max={1.5}
+                step={0.02}
+                disabled={resolvedAnim.exit === 'none'}
+                value={resolvedAnim.outDur}
+                onChange={(e) => setOverlayAnim(selected.id, { outDur: Number(e.target.value) })}
+                aria-label="Overlay exit duration"
+              />
+            </label>
+            <label className="field" style={{ flex: 1, minWidth: 110 }}>
+              <span>Stagger · {resolvedAnim.stagger.toFixed(2)}s</span>
+              <input
+                type="range"
+                min={0}
+                max={0.5}
+                step={0.02}
+                disabled={resolvedAnim.inner === 'none'}
+                value={resolvedAnim.stagger}
+                onChange={(e) => setOverlayAnim(selected.id, { stagger: Number(e.target.value) })}
+                aria-label="Overlay inner stagger"
+              />
+            </label>
+          </div>
+
           <p className="empty-body">
             Tip: drag the card on the canvas to move · handles to resize · Shift snaps · Alt aspect-locks.
           </p>
@@ -1258,12 +1504,17 @@ export function OverlaysPanel() {
   );
 }
 
-function toHexColor(input: string): string {
-  if (/^#[0-9a-fA-F]{6}$/.test(input)) return input;
-  const m = input.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+function toHexColor(input: string, fallback = '#14171a'): string {
+  const trimmed = String(input || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    const [, r, g, b] = trimmed.toLowerCase();
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  const m = trimmed.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
   if (m) {
-    const hex = (n: string) => Number(n).toString(16).padStart(2, '0');
+    const hex = (n: string) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, '0');
     return `#${hex(m[1])}${hex(m[2])}${hex(m[3])}`;
   }
-  return '#14171A';
+  return fallback;
 }

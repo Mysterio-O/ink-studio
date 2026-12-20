@@ -51,6 +51,8 @@ export function CanvasInteract({
   const setOverlayGeometry = useEditorStore((s) => s.setOverlayGeometry);
 
   const dragRef = useRef<DragState | null>(null);
+  const startScreenRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const hasMovedRef = useRef(false);
   const [cursor, setCursor] = useState<string>('default');
 
   const toFrame = useCallback(
@@ -72,6 +74,8 @@ export function CanvasInteract({
 
   function onPointerDown(e: React.PointerEvent) {
     const pt = toFrame(e);
+    startScreenRef.current = { x: e.clientX, y: e.clientY };
+    hasMovedRef.current = false;
     if (selectedOverlayId) {
       const sel = overlays.find((o) => o.id === selectedOverlayId);
       if (sel) {
@@ -129,6 +133,13 @@ export function CanvasInteract({
     }
 
     e.preventDefault();
+    const screenDist = Math.hypot(
+      e.clientX - startScreenRef.current.x,
+      e.clientY - startScreenRef.current.y,
+    );
+    if (!hasMovedRef.current && screenDist < 3) return;
+    hasMovedRef.current = true;
+
     const snap = e.shiftKey;
     const aspectLock = e.altKey && drag.mode === 'resize';
     const next = applyDrag(drag.startBox, drag.startPointer, pt, frameW, frameH, drag.mode, drag.handle, {
@@ -140,8 +151,10 @@ export function CanvasInteract({
 
   function onPointerUp(e: React.PointerEvent) {
     const drag = dragRef.current;
+    const didMove = hasMovedRef.current;
     dragRef.current = null;
-    if (drag) {
+    hasMovedRef.current = false;
+    if (drag && didMove) {
       const o = useEditorStore.getState().overlays.find((x) => x.id === drag.overlayId);
       if (o && o.x != null && o.y != null && o.w != null && o.h != null) {
         setOverlayGeometry(drag.overlayId, { x: o.x, y: o.y, w: o.w, h: o.h });

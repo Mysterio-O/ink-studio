@@ -84,6 +84,46 @@ export const GFX_CARD_SHAPES = [
 ] as const;
 export type GfxCardShape = (typeof GFX_CARD_SHAPES)[number];
 
+export const GFX_CARD_ANIMS = [
+  'none',
+  'fade',
+  'slide-up',
+  'slide-down',
+  'slide-left',
+  'slide-right',
+  'pop-spring',
+  'wipe-left',
+  'wipe-up',
+  'drop-zoom',
+  'flip-x',
+  'flip-y',
+  'glitch-snap',
+] as const;
+export type GfxCardAnim = (typeof GFX_CARD_ANIMS)[number];
+
+export const GFX_INNER_ANIMS = [
+  'none',
+  'stagger-slide',
+  'stagger-pop',
+  'mask-wipe',
+  'typewriter',
+  'counter-roll',
+] as const;
+export type GfxInnerAnim = (typeof GFX_INNER_ANIMS)[number];
+
+export const GFX_INNER_EXIT_MODES = ['reverse-stagger', 'with-card'] as const;
+export type GfxInnerExitMode = (typeof GFX_INNER_EXIT_MODES)[number];
+
+export interface OverlayAnimation {
+  entry?: GfxCardAnim;
+  exit?: GfxCardAnim;
+  inner?: GfxInnerAnim;
+  innerExit?: GfxInnerExitMode;
+  inDur?: number;
+  outDur?: number;
+  stagger?: number;
+}
+
 export const ASPECT_RATIOS = ['16:9', '9:16'] as const;
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
@@ -149,6 +189,8 @@ export interface Overlay {
     accent?: string;
     border?: string;
   };
+  /** Entry, exit, and staggered inner-element animation configuration. */
+  anim?: OverlayAnimation;
   /** Normalized 0–1 free-transform geometry (overrides `position` when set). */
   x?: number;
   y?: number;
@@ -271,11 +313,50 @@ function resolveOverlayType(raw: Record<string, unknown>): OverlayType {
   return mapped ?? 'stat';
 }
 
+/** Natural anchor slot when switching card types in the UI. */
+export function defaultPositionForOverlayType(type: OverlayType): OverlayPosition {
+  if (type === 'source') return 'top-right';
+  if (type === 'chapter') return 'center';
+  if (type === 'dateline' || type === 'lower-third' || type === 'timeline-pin') return 'lower-left';
+  return 'top-left';
+}
+
+function normalizeOverlayAnim(raw: unknown): OverlayAnimation | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: OverlayAnimation = {};
+  if (typeof raw.entry === 'string' && (GFX_CARD_ANIMS as readonly string[]).includes(raw.entry)) {
+    out.entry = raw.entry as GfxCardAnim;
+  }
+  if (typeof raw.exit === 'string' && (GFX_CARD_ANIMS as readonly string[]).includes(raw.exit)) {
+    out.exit = raw.exit as GfxCardAnim;
+  }
+  if (typeof raw.inner === 'string' && (GFX_INNER_ANIMS as readonly string[]).includes(raw.inner)) {
+    out.inner = raw.inner as GfxInnerAnim;
+  }
+  if (
+    typeof raw.innerExit === 'string' &&
+    (GFX_INNER_EXIT_MODES as readonly string[]).includes(raw.innerExit)
+  ) {
+    out.innerExit = raw.innerExit as GfxInnerExitMode;
+  }
+  if (raw.inDur != null && Number.isFinite(Number(raw.inDur))) {
+    out.inDur = Math.max(0.05, Math.min(2.5, Number(raw.inDur)));
+  }
+  if (raw.outDur != null && Number.isFinite(Number(raw.outDur))) {
+    out.outDur = Math.max(0.05, Math.min(2.5, Number(raw.outDur)));
+  }
+  if (raw.stagger != null && Number.isFinite(Number(raw.stagger))) {
+    out.stagger = Math.max(0, Math.min(0.8, Number(raw.stagger)));
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function normalizeOverlay(raw: unknown, fallbackIndex: number): Overlay {
   if (!isRecord(raw)) throw new ProjectParseError(`overlays[${fallbackIndex}] is not an object`);
   const type = resolveOverlayType(raw);
   const defaultPosition: OverlayPosition =
     type === 'source' ? 'top-right' : type === 'chapter' ? 'center' : type === 'dateline' ? 'lower-left' : 'top-left';
+  const anim = normalizeOverlayAnim(raw.anim);
   return {
     id: str(raw.id, `GFX-${String(fallbackIndex + 1).padStart(3, '0')}`),
     type,
@@ -316,6 +397,7 @@ export function normalizeOverlay(raw: unknown, fallbackIndex: number): Overlay {
           },
         }
       : {}),
+    ...(anim ? { anim } : {}),
     ...(raw.x != null ? { x: num(raw.x, 0) } : {}),
     ...(raw.y != null ? { y: num(raw.y, 0) } : {}),
     ...(raw.w != null ? { w: num(raw.w, 0.25) } : {}),
@@ -440,7 +522,20 @@ export function serializeStudioProject(project: StudioProject): string {
       theme: o.theme || 'dark',
       shape: o.shape || 'rounded-rect',
       ...(o.themeId ? { themeId: o.themeId } : {}),
-      ...(o.colors ? { colors: o.colors } : {}),
+      ...(o.colors && Object.keys(o.colors).length > 0 ? { colors: o.colors } : {}),
+      ...(o.anim && Object.keys(o.anim).length > 0
+        ? {
+            anim: {
+              ...(o.anim.entry ? { entry: o.anim.entry } : {}),
+              ...(o.anim.exit ? { exit: o.anim.exit } : {}),
+              ...(o.anim.inner ? { inner: o.anim.inner } : {}),
+              ...(o.anim.innerExit ? { innerExit: o.anim.innerExit } : {}),
+              ...(o.anim.inDur != null ? { inDur: Number(o.anim.inDur.toFixed(2)) } : {}),
+              ...(o.anim.outDur != null ? { outDur: Number(o.anim.outDur.toFixed(2)) } : {}),
+              ...(o.anim.stagger != null ? { stagger: Number(o.anim.stagger.toFixed(2)) } : {}),
+            },
+          }
+        : {}),
       clipId: o.clipId || '',
       start: Number((Number(o.start) || 0).toFixed(2)),
       duration: Number((Number(o.duration) || 3.5).toFixed(2)),

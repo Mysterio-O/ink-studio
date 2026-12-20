@@ -109,7 +109,7 @@ describe('parseStudioProject', () => {
 });
 
 describe('serializeStudioProject', () => {
-  it('round-trips a parsed project with 2-decimal times', () => {
+  it('round-trips a parsed project with 2-decimal times and overlay animations', () => {
     const original = parseStudioProject({
       studioVersion: '3.6.1',
       episodeId: 'IE-RT',
@@ -120,7 +120,24 @@ describe('serializeStudioProject', () => {
       trailingSilenceSec: 0.5,
       clips: [{ index: 1, id: 'VID-001', isHybridVid: true, start: 0, end: 10, motion: 'pan-left', transition: 'whip' }],
       sfxCues: [{ id: 'SFX-001', file: 'a.wav', time: 1.23, volumeDb: -6 }],
-      overlays: [{ id: 'GFX-001', type: 'compare', title: 'X', start: 1.11, duration: 3.33 }],
+      overlays: [
+        {
+          id: 'GFX-001',
+          type: 'compare',
+          title: 'X',
+          start: 1.11,
+          duration: 3.33,
+          anim: {
+            entry: 'pop-spring',
+            exit: 'slide-down',
+            inner: 'counter-roll',
+            innerExit: 'reverse-stagger',
+            inDur: 0.42,
+            outDur: 0.28,
+            stagger: 0.14,
+          },
+        },
+      ],
     });
     const roundTripped = parseStudioProject(JSON.parse(serializeStudioProject(original)));
     expect(roundTripped).toEqual(original);
